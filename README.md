@@ -4,6 +4,8 @@
 
 > 仅适用于 32 位进程 `卫道篇.exe` 的 **V2.41a** 版本；V2.35 Cheat Engine 表的静态基址不适用。
 > 本仓库不含游戏本体、`Game.exe` 或任何受版权保护的游戏文件；不含可执行程序，exe 只放在 Releases 附件里。
+>
+> 本项目参考了 [Terence0816/TunShiTianDi2-Cheat-Tables](https://github.com/Terence0816/TunShiTianDi2-Cheat-Tables/releases) 的 Cheat Engine 表，详见文末「致谢与参考」。
 
 ## 下载
 
@@ -64,6 +66,12 @@ TST2-Weidao-Editors/
 - **存档内道具数量**：条目 `[道具ID][标志0/1][数量][...x3][MAGIC 0x0E160501]`，数量字段在 ID 偏移 +8。
 - **运行时地址链**：V2.41a 官方表静态地址 `Game.exe+010F39D4` 存 root；道具数量 `[[root+cat]+k]+0`，`cat=0x204` 游戏数据 / `0x258` 普通道具 / `0x2AC` 武器防具饰品 / `0x300` 防具书籍坐骑，`k = 索引 × 0x24`；武将属性 `[[root+0xC]+heroID*0x24]+off`。
 - **游戏内名称表**：0x18 步长的 32 位 `std::string` 数组（简体中文），`gid = GID_BASE[cat] + k/0x24`，三个分类基数 196 / 296 / 396；空槽可写 24 字节（UTF-8 名 ≤15B + 补零到 16B + `<II` size/cap=0x0F）补名。
+
+## 致谢与参考
+
+本项目的内存地址、道具与武将条目、字段描述名等资料，参考了 [Terence0816/TunShiTianDi2-Cheat-Tables](https://github.com/Terence0816/TunShiTianDi2-Cheat-Tables/releases) 的 **v1.0.0** 发行版，主要基于其中的 `Weidao-V2.41a-20260912.CT`（早期分析也曾参考 `Weidao-V2.35-20260725.CT`），并结合实机内存与存档验证整理而成。感谢原作者 Terence0816 公开分享这些 Cheat Engine 表。
+
+本仓库仅包含独立编写的 Python 工具与源码，不分发原 CT 表、修改器或游戏本体；相关版权归各自作者所有。
 
 ## 已知限制与注意事项
 
