@@ -32,6 +32,22 @@
 3. 双击列表项即可改数值；顶栏可「全部设为 30」「只填有名称的道具为 30」「清理无名道具」。
 4. **改动只写入进程内存**，要在游戏里用「记录」保存才会固化到存档。
 
+## 界面截图
+
+内存编辑器主要页面：
+
+### 道具数量
+
+![道具数量页](images/memeditor-items.png)
+
+### 游戏数据
+
+![游戏数据页](images/memeditor-game-data.png)
+
+### 武将属性
+
+![武将属性页](images/memeditor-heroes.png)
+
 ## 从源码运行 / 重新打包
 
 需要 Python 3.13 + tkinter + PyInstaller 6.x（Windows 安装的 3.13.2 自带 tkinter；部分精简版 Python 无 tkinter，会导致打包失败）。
@@ -56,6 +72,7 @@ pyinstaller --noconfirm TST2_MemEditor.spec
 TST2-Weidao-Editors/
 ├─ SavEditor/   存档编辑器：GUI、武将/道具数据、存档道具扫描、WOLF 存档编解码、打包 spec
 ├─ MemEditor/   内存编辑器：GUI、Win32 内存读写、CT 条目/武将数据、名称表导出与补全、打包 spec
+├─ images/      README 界面截图
 └─ tools/       辅助脚本：存档编解码、保存前后差分、道具 ID 映射、root 定位、数组探查
 ```
 
