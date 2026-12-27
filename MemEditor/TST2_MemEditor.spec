@@ -3,7 +3,7 @@
 
 a = Analysis(
     ['mem_editor.py'],
-    pathex=[],
+    pathex=['.'],
     binaries=[],
     datas=[],
     hiddenimports=['mem_tool', 'mem_data', 'hero_data', 'item_names_patch'],
@@ -22,7 +22,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='TST2_MemEditor',
+    name='TST2-MemEditor-V2.65b-20261226',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

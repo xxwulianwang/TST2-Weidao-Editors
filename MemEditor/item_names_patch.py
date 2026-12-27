@@ -1,16 +1,15 @@
 # -*- coding: utf-8 -*-
-"""V2.41a 道具名称补丁：把 CT 表里有描述名、但游戏名称表为空的 21 个 ID
+"""V2.65b 道具名称补丁：把 CT 表里有描述名、但游戏名称表为空的 ID
 补进运行中的游戏数据库（内存里的 std::string 名称数组），让背包显示名字。
 
 说明：
 - 游戏道具名称表是 0x18 步长的 32 位 std::string 数组；空槽为 size=0, cap=0x0F。
 - 游戏存档只保存「持有数量」，不保存名称，因此本补丁不能靠游戏内「记录」固化；
   每次重新启动游戏后需再次注入（内存编辑器可设为连接时自动补全）。
-- 实测局限（V2.41a）：名称表补名**不会**让这 21 个 ID 出现在游戏道具列表里。
-  游戏的道具列表文本是打开菜单时生成的 WOLF 绘制脚本缓存（0x50 步长的文本对象，
-  名称内嵌 UTF-8，如 0x3FD77000 起），不实时读名称表；重新打开菜单后缓存里
-  26 个「：30」项全部带名字、空白 0 个，说明空白「: 30」是旧菜单文本重影，
-  而这些 ID 根本没被列入 V2.41a 的有效道具清单。要真正新增道具需改加密 DB 文件。
+- 实测局限：名称表补名**不会**让未收录的 ID 出现在游戏道具列表里。
+  游戏的道具列表文本是打开菜单时生成的 WOLF 绘制脚本缓存，不实时读名称表；
+  重新打开菜单后缓存里带名字的项全部显示，空白「: 30」是旧菜单文本重影。
+  要真正新增道具需改加密 DB 文件。
 - 磁盘上的 Data/BasicData/<sha256> 为 WOLF Pro V3.5 加密数据（AES-128-CTR +
   SHA-512 派生密钥 + xorshift32 混淆），直接改文件需要完整复现加解密并重建文件哈希，
   风险高，故采用运行时注入这一等价且可逆的方式。
@@ -50,19 +49,27 @@ PATCH = {
     388: '龙舌弓',
 }
 
-FIXED_BASE = 0x37E5E000
+# 两个已知版本的名称表首址与「CT gid -> 名称槽」偏移
+# 旧版 (卫道篇.exe / V2.65b)：槽号 = gid
+# 新版 (Gamepro.exe)：槽号 = gid + 196
+FIXED_BASES = ((0x37E5E000, 0), (0x2B75E3E0, 196))
+FIXED_BASE = FIXED_BASES[0][0]
 STRIDE = 0x18
-COUNT = 600
+COUNT = 800
+MIN_SCORE = 6
+_LOC_CACHE = {}
 
 
-def parse_array(g, start, count=COUNT):
-    """读取名称数组，返回 {gid: name}（仅含非空名称）"""
+def parse_array(g, start, count=COUNT, offset=0):
+    """读取名称数组，返回 {CT gid: name}（仅含非空名称）"""
     data = g.read(start, STRIDE * count)
     if not data:
         return {}
     out = {}
     for p in range(0, len(data) - 24, STRIDE):
-        gid = p // STRIDE
+        gid = p // STRIDE - offset
+        if gid < 0:
+            continue
         sz, cap = struct.unpack_from('<II', data, p + 16)
         raw = data[p:p + 16]
         if cap == 0x0f and sz <= 15:
@@ -82,11 +89,26 @@ def _score(names):
     return sum(1 for gid, s in CHECK.items() if names.get(gid) == s)
 
 
-def locate(g):
-    """返回 (base, {gid: name})；固定地址优先，失败则扫描 '草鞋' 反推"""
-    names = parse_array(g, FIXED_BASE)
-    if _score(names) >= 6:
-        return FIXED_BASE, names
+def _locate_full(g):
+    """返回 (base, offset, {CT gid: name})；固定地址优先，失败则扫描 '草鞋' 反推"""
+    cached = _LOC_CACHE.get(g.pid)
+    if cached:
+        base, offset = cached
+        names = parse_array(g, base, offset=offset)
+        if _score(names) >= MIN_SCORE:
+            return base, offset, names
+        _LOC_CACHE.pop(g.pid, None)
+
+    best = None
+    for base, offset in FIXED_BASES:
+        names = parse_array(g, base, offset=offset)
+        sc = _score(names)
+        if best is None or sc > best[0]:
+            best = (sc, base, offset, names)
+        if sc >= len(CHECK) - 2:
+            _LOC_CACHE[g.pid] = (base, offset)
+            return base, offset, names
+
     key = '草鞋'.encode('utf-8')
     pts = []
     addr = 0x10000
@@ -111,29 +133,38 @@ def locate(g):
                 break
             pts.append(base + i)
             st = i + 1
-    best = None
     for p in pts:
-        start = p - 490 * STRIDE          # 草鞋固定位于 gid 490
-        if start < 0x10000 or start % STRIDE:
-            continue
-        names = parse_array(g, start)
-        sc = _score(names)
-        if best is None or sc > best[0]:
-            best = (sc, start, names)
-        if sc >= len(CHECK) - 1:
-            break
-    if not best or best[0] < 6:
+        for anchor in (490, 490 + 196):
+            start = p - anchor * STRIDE
+            if start < 0x10000 or start % STRIDE:
+                continue
+            offset = anchor - 490
+            names = parse_array(g, start, offset=offset)
+            sc = _score(names)
+            if best is None or sc > best[0]:
+                best = (sc, start, offset, names)
+            if sc >= len(CHECK) - 2:
+                _LOC_CACHE[g.pid] = (start, offset)
+                return start, offset, names
+    if not best or best[0] < MIN_SCORE:
         raise RuntimeError('未找到道具名称数组')
-    return best[1], best[2]
+    _LOC_CACHE[g.pid] = (best[1], best[2])
+    return best[1], best[2], best[3]
 
 
-def _write_slot(g, base, gid, name):
+def locate(g):
+    """返回 (base, {CT gid: name})；固定地址优先，失败则扫描 '草鞋' 反推"""
+    base, _offset, names = _locate_full(g)
+    return base, names
+
+
+def _write_slot(g, base, slot, name):
     b = name.encode('utf-8')
     if len(b) > 15:
         raise ValueError('名称超过 15 字节，需改用堆式 std::string: %s' % name)
     payload = b + b'\x00' * (16 - len(b)) + struct.pack('<II', len(b), 0x0F)
     n = ctypes.c_size_t()
-    ok = M.k32.WriteProcessMemory(g.h, ctypes.c_void_p(base + gid * STRIDE),
+    ok = M.k32.WriteProcessMemory(g.h, ctypes.c_void_p(base + slot * STRIDE),
                                   payload, 24, ctypes.byref(n))
     return bool(ok) and n.value == 24
 
@@ -141,13 +172,13 @@ def _write_slot(g, base, gid, name):
 def inject(g, patch=None, overwrite=False):
     """向空名称槽写入名称。返回 dict(base, ok, skip, fail, names)"""
     patch = patch or PATCH
-    base, names = locate(g)
+    base, offset, names = _locate_full(g)
     ok = skip = fail = 0
     for gid, name in sorted(patch.items()):
         if names.get(gid) and not overwrite:
             skip += 1
             continue
-        if _write_slot(g, base, gid, name):
+        if _write_slot(g, base, gid + offset, name):
             names[gid] = name
             ok += 1
         else:
@@ -158,12 +189,12 @@ def inject(g, patch=None, overwrite=False):
 def clear(g, patch=None):
     """把补入的名称清空，恢复原状（可逆）"""
     patch = patch or PATCH
-    base, names = locate(g)
+    base, offset, names = _locate_full(g)
     ok = fail = 0
     for gid in patch:
         if not names.get(gid):
             continue
-        if _write_slot(g, base, gid, ''):
+        if _write_slot(g, base, gid + offset, ''):
             names.pop(gid, None)
             ok += 1
         else:

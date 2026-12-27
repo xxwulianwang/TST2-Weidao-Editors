@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-吞食天地2完全版 卫道篇 v2.41a —— 运行时内存读写工具
-地址链来源: Weidao-V2.41a-20260912.CT (Cheat Engine 表, 与游戏版本一致)
-条目数据: mem_data.py (由 gen_mem_data_v241.py 从 CT 表生成)
+吞食天地2完全版 卫道篇 v2.65b —— 运行时内存读写工具
+地址链来源: Weidao-V2.65b-20261226.CT (Cheat Engine 表, 与游戏版本一致)
+条目数据: mem_data.py (由 gen_mem_data_v265.py 从 CT 表生成)
 
 用法:
   python mem_tool.py probe                 # 校验指针链并 dump 各数组头部
@@ -11,9 +11,9 @@
   python mem_tool.py fill  --value 30 [--cat 258,2AC,300] [--apply]
   python mem_tool.py set   --cat 258 --k 0 --value 30
 
-CE 地址链: "Game.exe"+010F39D4, Offsets=[0, k, cat]
-  => [[[module+010F39D4]+cat]+k]+0
-注: V2.35.CT 的 0107703C 在 V2.41a 上读出 0xFFFFFFFF, 已废弃。
+CE 地址链: "WD265Base"+010F39D4, Offsets=[tail, k, cat]
+  => [[[module+010F39D4]+cat]+k]+tail
+注: V2.65b 的 cat=0x204 条目 k=0, tail=游戏数据偏移; cat=0x258/2AC/300 条目 k=槽位, tail=0。
 """
 import argparse
 import ctypes
@@ -29,7 +29,7 @@ import numpy as np
 
 CT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mem_data.py')
 CACHE_PATH = os.path.join(os.environ.get('TEMP', os.getcwd()), 'tst2_mem_root.txt')
-BASE_OFF = 0x010F39D4   # V2.41a 官方 CT 表根指针静态位置
+BASE_OFF = 0x010F39D4   # V2.65b 官方 CT 表根指针静态位置 ("WD265Base"+010F39D4)
 STEP = 0x24
 CATS = {'204': '游戏数据', '258': '普通/其他道具', '2AC': '武器防具饰品', '300': '防具书籍坐骑'}
 
@@ -76,7 +76,7 @@ k32.CloseHandle.argtypes = [w.HANDLE]
 
 
 def find_process():
-    names = ('卫道篇.exe', 'Game.exe', 'game.exe')
+    names = ('卫道篇.exe', 'Gamepro.exe', 'Game.exe', 'game.exe')
     snap = k32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
     if snap == INVALID_HANDLE_VALUE:
         raise RuntimeError('CreateToolhelp32Snapshot 失败')
@@ -203,7 +203,7 @@ class GameMem:
     def __init__(self):
         plist = find_process()
         if not plist:
-            raise RuntimeError('未找到游戏进程 (卫道篇.exe / Game.exe)，请先启动游戏并进入存档')
+            raise RuntimeError('未找到游戏进程 (卫道篇.exe / Gamepro.exe)，请先启动游戏并进入存档')
         self.pid, self.pname = plist[0]
         self.h = k32.OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ |
                                  PROCESS_VM_WRITE | PROCESS_VM_OPERATION, False, self.pid)
@@ -409,7 +409,7 @@ def cmd_fill(g, args):
 
 
 def cmd_set(g, args):
-    a = g.resolve(args.cat, args.k, 0)
+    a = g.resolve(args.cat_i, args.k, 0)
     if a is None:
         print('地址链无效')
         return
@@ -441,6 +441,7 @@ def main():
     else:
         args.cats = [0x258, 0x2AC, 0x300]
     if args.cmd == 'set':
+        args.cat_i = args.cats[0]
         args.cats = []
     g = GameMem()
     {'probe': cmd_probe, 'dump': cmd_dump, 'items': cmd_items,

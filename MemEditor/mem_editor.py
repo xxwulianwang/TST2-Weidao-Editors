@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""吞食天地2完全版 卫道篇 v2.41a —— 运行时内存编辑器
+"""吞食天地2完全版 卫道篇 v2.65b —— 运行时内存编辑器
 
-基于 Weidao-V2.41a-20260912.CT 的地址链 + mem_tool.py 的 Win32 读写能力。
+基于 Weidao-V2.65b-20261226.CT 的地址链 + mem_tool.py 的 Win32 读写能力。
 直接附着游戏进程，读写道具数量、游戏数据，也可按绝对地址读写任意 u32。
-道具行附带游戏内简体名称（来自 V2.41a 名称表），空名项可一键清理或补名。
-连接时可自动把 21 个空名称槽补上简体名（只改名称表，不会新增游戏道具条目）。
+道具行附带游戏内简体名称（来自 V2.65b 名称表），空名项可一键清理或补名。
+连接时可自动把空名称槽补上简体名（只改名称表，不会新增游戏道具条目）。
 """
 import os
 import queue
@@ -34,7 +34,7 @@ def s32(v):
 class MemEditor(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("吞食天地2 卫道篇 v2.41 内存编辑器")
+        self.title("吞食天地2 卫道篇 v2.65b 内存编辑器")
         self.geometry("1180x760")
         self.minsize(940, 620)
         self.g = None
@@ -135,7 +135,7 @@ class MemEditor(tk.Tk):
         top2.pack(fill="x")
         ttk.Button(top2, text="只填有名称的道具为 30", command=self.cmd_fill_named).pack(side="left", padx=(0, 8))
         ttk.Button(top2, text="清理无名道具（设为 0）", command=self.cmd_clear_noname).pack(side="left", padx=(0, 8))
-        ttk.Label(top2, text="名称表空槽的 ID 未被 V2.41a 道具列表收录；画面上空白「: 30」多为旧菜单重影，重开道具菜单即可消失",
+        ttk.Label(top2, text="名称表空槽的 ID 未被 V2.65b 道具列表收录；画面上空白「: 30」多为旧菜单重影，重开道具菜单即可消失",
                   foreground="#a05a00", font=SMALL).pack(side="left", padx=6)
 
         self.itv = self._make_tree(p, ("name", "gname", "cat", "k", "val", "addr"),
@@ -162,7 +162,7 @@ class MemEditor(tk.Tk):
                                    display=("name", "val", "note"))
         self.gtv.bind("<Double-1>", self._on_game_double)
         self.gtv.bind("<<TreeviewSelect>>", self._on_game_select)
-        tk.Label(p, text="提示：队伍人物与军师请点「选择人物…」或直接双击该行，用下拉列表选人（共 86 名，含「空」）；等级由经验值决定，请改经验值。",
+        tk.Label(p, text="提示：队伍人物与军师请点「选择人物…」或直接双击该行，用下拉列表选人（共 138 名，含「空」）；等级由经验值决定，请改经验值。",
                  anchor="w", bg="#fff8e6", fg="#7a5b00", font=SMALL,
                  padx=10, pady=5).pack(fill="x", padx=(8, 0), pady=(0, 6))
 
@@ -208,7 +208,7 @@ class MemEditor(tk.Tk):
         top = ttk.Frame(p, padding=(8, 8))
         top.pack(fill="x")
         ttk.Label(top, text="选择武将：").pack(side="left")
-        vals = ["%d  %s" % (i, n) for i, n in sorted(HEROES.items())]
+        vals = ["%d  %s" % (i, n) for i, n in sorted(HEROES.items()) if i < 0x80000000]
         self.hero_var = tk.StringVar(value=vals[0])
         cb = ttk.Combobox(top, textvariable=self.hero_var, values=vals, width=26, state="readonly")
         cb.pack(side="left")
@@ -398,7 +398,7 @@ class MemEditor(tk.Tk):
             return
         named = sum(1 for r in self.rows if r.get('gname'))
         self.info.config(text=(
-            "已连接：%s (pid=%d)  |  V2.41a 官方地址链  |  "
+            "已连接：%s (pid=%d)  |  V2.65b 官方地址链  |  "
             "道具 %d 项（名称表有名称 %d / 空槽 %d）/ 游戏数据 %d 项 / 武将 %d 名" % (
                 self.g.pname, self.g.pid, len(self.rows), named, len(self.rows) - named,
                 len(self.game_rows), HERO_COUNT)))
@@ -436,7 +436,7 @@ class MemEditor(tk.Tk):
         base, names, (ok, skip, fail) = r
         named = sum(1 for x in self.rows if x.get('gname'))
         msg = ("补入 %d 个名称，已有 %d 个，失败 %d 个。\n\n"
-               "注意：V2.41a 的道具列表在启动时构建，补名称表不会让未收录的 ID 出现在背包；"
+               "注意：V2.65b 的道具列表在启动时构建，补名称表不会让未收录的 ID 出现在背包；"
                "画面上空白「: 30」多为旧菜单文本重影，重新打开道具菜单或重读档即可消失。\n"
                "名称表在进程内存，重启游戏会还原（默认连接时自动补全）。" %
                (ok, skip, fail))
@@ -789,7 +789,7 @@ class MemEditor(tk.Tk):
 # 游戏数据里存放「人物编号」的项：队伍第 1~7 人 + 目前军师
 PARTY_TAILS = {0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x2C}
 
-# 下拉候选：-1 表示空位，其余为 CT 脚本里的 87 名武将
+# 下拉候选：-1 表示空位，其余为 CT 脚本里的 138 名武将
 HERO_CHOICES = {-1: "（空 / 无）"}
 HERO_CHOICES.update({k: v for k, v in HEROES.items() if k < 0x80000000})
 HERO_COUNT = len(HERO_CHOICES) - 1
@@ -807,6 +807,8 @@ GAME_NOTES = {
     0x24: "经验值",
     0x2C: "目前军师（人物编号）",
     0x3C: "阵型（1~15，0 为默认）",
+    0xC4: "杀毒计数器",
+    0xC8: "烟遁计数器",
 }
 
 
