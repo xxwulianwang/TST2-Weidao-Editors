@@ -1,6 +1,6 @@
 # TST2-Weidao-Editors
 
-《吞食天地2完全版 卫道篇 **V2.65b-20261226**》的**运行时内存编辑器**、**存档编辑器**与 **Cheat Engine 简体中文语言包**，附完整 Python 源码与打包配置。
+《吞食天地2完全版 卫道篇 **V2.65b-20261226**》的**运行时内存编辑器**与**存档编辑器**，附完整 Python 源码与打包配置。
 
 > 内存编辑器对应游戏版本 **V2.65b**，地址链依据 `Weidao-V2.65b-20261226.CT`；游戏更新后主进程名为 **`Gamepro.exe`**（早期 V2.65b 为 `卫道篇.exe`，名称表也能自动识别）。
 > 本仓库不含游戏本体或任何受版权保护的游戏文件；不含可执行程序，exe 仅放在 Releases 附件里。
@@ -40,14 +40,6 @@ exe 均为 PyInstaller onefile，**无需安装 Python**。旧版整合包 `TST2
 4. 保存时自动生成 `.bak` 备份并做回读校验；也可用「另存为」输出新档。
 
 > V2.65b 的存档结构尚未逐项复核，使用前务必备份存档。
-
-### Cheat Engine 简体中文语言包
-
-仓库 `CE_zh_CN_pack/` 内提供 `zh_CN` 与 `ch_cn` 两套目录（各含 9 个 `.po` 与 `name.txt`），以及一键安装脚本：
-
-1. 双击 `安装简体中文语言包.bat`（会请求管理员权限），自动复制到 `C:\Program Files\Cheat Engine\languages`。
-2. 简体中文 Windows 下直接启动 Cheat Engine 即可；也可显式指定 `--LANG zh_CN` 或 `--LANG ch_cn`。
-3. 覆盖主程序、教程、LCL 控件串及 VersionCheck / Java / SaveSessions / monoscript / patchscan / pseudocodediagram 插件，共 4727 条（4186 条已译为中文）。
 
 ## 界面截图
 
@@ -91,7 +83,6 @@ pyinstaller --noconfirm TST2_MemEditor.spec
 TST2-Weidao-Editors/
 ├─ MemEditor/        V2.65b 内存编辑器：GUI、Win32 内存读写、CT 条目/武将数据、名称表导出与补全、打包 spec
 ├─ SavEditor/        存档编辑器：GUI、武将/道具数据、存档道具扫描、WOLF 存档编解码、打包 spec
-├─ CE_zh_CN_pack/    Cheat Engine 简体中文语言包（zh_CN / ch_cn / 生成工具 / 安装脚本）
 ├─ images/           README 界面截图
 └─ tools/            辅助脚本：存档编解码、保存前后差分、道具 ID 映射、root 定位、数组探查
 ```
@@ -110,9 +101,7 @@ TST2-Weidao-Editors/
 ## 致谢与参考
 
 - 内存地址、道具与武将条目、字段描述名等资料，参考了 [Terence0816/TunShiTianDi2-Cheat-Tables](https://github.com/Terence0816/TunShiTianDi2-Cheat-Tables/releases) 的 **v1.0.0** 发行版，主要基于 `Weidao-V2.65b-20261226.CT` 与 `Weidao-V2.41a-20260912.CT`（早期分析也参考过 `Weidao-V2.35-20260725.CT`），并结合实机内存与存档验证整理而成。感谢原作者 Terence0816 公开分享这些 Cheat Engine 表。
-- CE 简体中文语言包以 Cheat Engine 官方英文 `.po` 模板为基础翻译整理，翻译脚本保存在 `CE_zh_CN_pack/tools/`，便于后续校订重跑。
-
-本仓库仅包含独立编写的 Python 工具、语言包与源码，不分发原 CT 表、修改器或游戏本体；相关版权归各自作者所有。
+本仓库仅包含独立编写的 Python 工具与源码，不分发原 CT 表、修改器或游戏本体；相关版权归各自作者所有。
 
 ## 已知限制与注意事项
 
