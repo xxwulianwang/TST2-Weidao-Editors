@@ -14,7 +14,6 @@
 | 附件 | 发行版 | 说明 |
 |---|---|---|
 | `TST2-MemEditor-V2.65b-20261226.exe` | [v2.65b-20261226](https://github.com/xxwulianwang/TST2-Weidao-Editors/releases/tag/v2.65b-20261226) | V2.65b-20261226 内存编辑器，附着运行中的 `Gamepro.exe` |
-| `CE-zh_CN-language-pack.zip` | [v2.65b-20261226](https://github.com/xxwulianwang/TST2-Weidao-Editors/releases/tag/v2.65b-20261226) | Cheat Engine 简体中文语言包（与游戏版本无关） |
 | `TST2-SaveEditor-V2.41a.exe` | [v1.0.0「吞食天地2 卫道篇 V2.41a 编辑器」](https://github.com/xxwulianwang/TST2-Weidao-Editors/releases/tag/v1.0.0) | V2.41a 存档编辑器，离线编辑 `.sav` |
 | `TST2-MemEditor-V2.41a.exe` | [v1.0.0「吞食天地2 卫道篇 V2.41a 编辑器」](https://github.com/xxwulianwang/TST2-Weidao-Editors/releases/tag/v1.0.0) | V2.41a 内存编辑器（旧 `卫道篇.exe`） |
 
