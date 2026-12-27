@@ -1,8 +1,9 @@
 # TST2-Weidao-Editors
 
-《吞食天地2完全版 卫道篇 **V2.65b-20261226**》的**运行时内存编辑器**与**存档编辑器**，附完整 Python 源码与打包配置。
+《吞食天地2完全版 卫道篇》的 **V2.65b-20261226 运行时内存编辑器** 与 **V2.41a 存档编辑器**，附完整 Python 源码与打包配置。
 
 > 内存编辑器对应游戏版本 **V2.65b**，地址链依据 `Weidao-V2.65b-20261226.CT`；游戏更新后主进程名为 **`Gamepro.exe`**（早期 V2.65b 为 `卫道篇.exe`，名称表也能自动识别）。
+> 存档编辑器仅对应 **V2.41a** 存档格式；`v2.65b-20261226` 发行版**不含**存档编辑器。
 > 本仓库不含游戏本体或任何受版权保护的游戏文件；不含可执行程序，exe 仅放在 Releases 附件里。
 >
 > 本项目参考了 [Terence0816/TunShiTianDi2-Cheat-Tables](https://github.com/Terence0816/TunShiTianDi2-Cheat-Tables/releases) 的 Cheat Engine 表，详见文末「致谢与参考」。
@@ -17,7 +18,7 @@
 | `TST2-SaveEditor-V2.41a.exe` | [v1.0.0「吞食天地2 卫道篇 V2.41a 编辑器」](https://github.com/xxwulianwang/TST2-Weidao-Editors/releases/tag/v1.0.0) | V2.41a 存档编辑器，离线编辑 `.sav` |
 | `TST2-MemEditor-V2.41a.exe` | [v1.0.0「吞食天地2 卫道篇 V2.41a 编辑器」](https://github.com/xxwulianwang/TST2-Weidao-Editors/releases/tag/v1.0.0) | V2.41a 内存编辑器（旧 `卫道篇.exe`） |
 
-exe 均为 PyInstaller onefile，**无需安装 Python**。旧版整合包 `TST2-Bianjiqi-v1.0.0.zip` 对应 V2.41a，请勿用于 V2.65b 的内存地址。
+exe 均为 PyInstaller onefile，**无需安装 Python**。`v2.65b-20261226` 发行版只提供 V2.65b 内存编辑器，没有对应的存档编辑器；旧版整合包 `TST2-Bianjiqi-v1.0.0.zip` 对应 V2.41a，请勿用于 V2.65b 的内存地址。
 
 ## 快速开始
 
@@ -32,14 +33,16 @@ exe 均为 PyInstaller onefile，**无需安装 Python**。旧版整合包 `TST2
    - **自定义地址**：按绝对地址读写任意 u32。
 4. **改动只写入进程内存**，要在游戏里用「记录」保存才会固化到存档；重启游戏后名称表补丁会还原，重新连接编辑器即自动补全。
 
-### 存档编辑器
+### 存档编辑器（仅 V2.41a）
+
+对应发行版 `v1.0.0「吞食天地2 卫道篇 V2.41a 编辑器」` 中的 `TST2-SaveEditor-V2.41a.exe`；`v2.65b-20261226` 发行版不提供存档编辑器。
 
 1. 先备份游戏存档 `Save/savedata*.sav`。
 2. 打开 exe，点「载入存档」选择 `.sav`。
 3. 「武将属性」页可改兵力、策略点、智力、速度、武力、技能、经验与各装备槽；「道具/仓库」页可改道具持有数量。
 4. 保存时自动生成 `.bak` 备份并做回读校验；也可用「另存为」输出新档。
 
-> V2.65b 的存档结构尚未逐项复核，使用前务必备份存档。
+> 存档格式按 V2.41a 验证，V2.65b 的存档结构尚未逐项复核，不能保证兼容；若要编辑 V2.65b 存档，请务必先备份并回读校验。
 
 ## 界面截图
 
